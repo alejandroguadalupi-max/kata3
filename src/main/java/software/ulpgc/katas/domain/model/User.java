@@ -1,4 +1,6 @@
 package software.ulpgc.katas.domain.model;
 
-public class User {
+import java.time.Instant;
+
+public record User(String name, Instant birthday) {
 }
