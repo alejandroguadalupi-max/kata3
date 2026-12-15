@@ -37,3 +37,14 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+### Binarios y salida del programa ###
+out/
+bin/
+build/
+*.class
+*.jar
+*.war
+*.zip
+*.exe
+output/

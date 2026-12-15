@@ -1,0 +1,9 @@
+{
+  "results": [
+    {"gender": "female", "name": {"title": "Ms", "first": "Ana", "last": "Ruiz"}, "dob": {"date": "1992-04-10T08:00:00.000Z", "age": 34}, "nat": "ES"},
+    {"gender": "male", "name": {"title": "Mr", "first": "John", "last": "Smith"}, "dob": {"date": "2001-01-20T08:00:00.000Z", "age": 25}, "nat": "US"},
+    {"gender": "female", "name": {"title": "Mrs", "first": "Marie", "last": "Dubois"}, "dob": {"date": "1965-06-02T08:00:00.000Z", "age": 61}, "nat": "FR"},
+    {"gender": "male", "name": {"title": "Mr", "first": "Liam", "last": "Brown"}, "dob": {"date": "1979-09-15T08:00:00.000Z", "age": 47}, "nat": "GB"}
+  ],
+  "info": {"seed": "example", "results": 4, "page": 1, "version": "1.4"}
+}

@@ -1,75 +1,85 @@
 package software.ulpgc.katas.adapters;
 
 import com.google.gson.Gson;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import software.ulpgc.katas.UserDto;
+import com.google.gson.JsonParseException;
 import software.ulpgc.katas.domain.model.User;
+import software.ulpgc.katas.ports.UserServiceException;
 import software.ulpgc.katas.ports.UserStore;
 
 import java.io.IOException;
 import java.net.URI;
-import java.net.URISyntaxException;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.time.Instant;
+import java.net.http.HttpTimeoutException;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 
-public class RandomUserStore implements UserStore {
-    private final int size;
+import static software.ulpgc.katas.ports.UserServiceException.Reason.*;
 
-    public RandomUserStore(int size) {
-        this.size = size;
+public class RandomUserStore implements UserStore {
+    private final URI uri;
+    private final Duration timeout;
+    private final HttpClient client;
+    private final Gson gson = new Gson();
+
+    public RandomUserStore(URI uri, Duration timeout) {
+        this.uri = uri;
+        this.timeout = timeout;
+        this.client = HttpClient.newBuilder().connectTimeout(timeout).build();
     }
 
     @Override
-    public List<User> load() {
+    public List<User> load() throws UserServiceException {
+        return toUsers(parse(fetch()));
+    }
+
+    private String fetch() throws UserServiceException {
+        HttpRequest request = HttpRequest.newBuilder(uri).timeout(timeout).GET().build();
+        HttpResponse<String> response;
         try {
-            return loadFrom(new URI("https://randomuser.me/api?results=" + size));
-        } catch (Exception e) {
-            throw new RuntimeException(e);
+            response = client.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        } catch (HttpTimeoutException e) {
+            throw new UserServiceException(TIMEOUT, "No answer from " + uri + " after " + timeout.toMillis() + " ms", e);
+        } catch (IOException e) {
+            throw new UserServiceException(CONNECTION_FAILED, "Could not connect to " + uri, e);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new UserServiceException(CONNECTION_FAILED, "Request to " + uri + " was interrupted", e);
+        }
+        if (response.statusCode() != 200) {
+            throw new UserServiceException(HTTP_ERROR, uri + " answered HTTP " + response.statusCode());
+        }
+        return response.body();
+    }
+
+    private RandomUserResponse parse(String body) throws UserServiceException {
+        try {
+            RandomUserResponse response = gson.fromJson(body, RandomUserResponse.class);
+            if (response == null || response.results() == null) {
+                throw new UserServiceException(INVALID_JSON, "The response has no 'results' list");
+            }
+            return response;
+        } catch (JsonParseException e) {
+            throw new UserServiceException(INVALID_JSON, "The response is not valid JSON", e);
         }
     }
 
-    private List<User> loadFrom(URI uri) throws IOException, InterruptedException {
-        return loadFrom(createRequestFor(uri));
-    }
-
-    private List<User> loadFrom(HttpRequest request) throws IOException, InterruptedException {
-        try (HttpClient client = HttpClient.newHttpClient()) {
-            return loadFrom(client.send(request, HttpResponse.BodyHandlers.ofString()).body());
+    private List<User> toUsers(RandomUserResponse response) throws UserServiceException {
+        List<User> users = new ArrayList<>();
+        for (RandomUserResponse.Result result : response.results()) {
+            users.add(toUser(result));
         }
+        return users;
     }
 
-    private List<User> loadFrom(String json) {
-        return loadFrom(new Gson().fromJson(json, JsonObject.class).get("results").getAsJsonArray());
+    private User toUser(RandomUserResponse.Result result) throws UserServiceException {
+        if (result == null || result.name() == null || result.dob() == null || result.gender() == null) {
+            throw new UserServiceException(INVALID_JSON, "A user in the response has missing fields");
+        }
+        String name = result.name().first() + " " + result.name().last();
+        return new User(name, result.gender(), result.dob().age(), result.nat());
     }
-
-    private List<User> loadFrom(JsonArray array) {
-        return loadFrom(array.asList());
-
-    }
-
-    private List<User> loadFrom(List<JsonElement> list) {
-        return list.stream().map(i->toUser(i)).toList();
-    }
-
-    private User toUser(JsonElement element) {
-        return toUser(new Gson().fromJson(element, UserDto.class));
-    }
-
-    private User toUser(UserDto dto) {
-        return new User(
-                dto.name.first + " " + dto.name.last,
-                Instant.parse(dto.dob.date)
-        );
-    }
-
-    private HttpRequest createRequestFor(URI uri) {
-        return HttpRequest.newBuilder(uri).GET().build();
-    }
-
-
 }

@@ -1,0 +1,14 @@
+{
+  "minimumAge": 30,
+  "total": 3,
+  "averageAge": 47.3,
+  "byGender": {
+    "female": 2,
+    "male": 1
+  },
+  "names": [
+    "Ana Ruiz",
+    "Liam Brown",
+    "Marie Dubois"
+  ]
+}
