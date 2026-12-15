@@ -4,5 +4,6 @@ import java.util.List;
 import java.util.Map;
 
 public record UserSummary(int minimumAge, int total, double averageAge,
-                          Map<String, Long> byGender, List<String> names) {
+                          Map<String, Long> byGender, Map<String, Long> byNationality,
+                          List<String> names) {
 }
