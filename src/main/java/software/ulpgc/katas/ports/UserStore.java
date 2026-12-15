@@ -5,5 +5,5 @@ import software.ulpgc.katas.domain.model.User;
 import java.util.List;
 
 public interface UserStore {
-    List<User> load();
+    List<User> load() throws UserServiceException;
 }
