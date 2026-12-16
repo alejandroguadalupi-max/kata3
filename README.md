@@ -93,6 +93,7 @@ Cualquier otro campo se ignora.
 | `averageAge` | edad media de esos usuarios, con un decimal |
 | `byGender` | cuántos hay de cada género |
 | `byNationality` | cuántos hay de cada nacionalidad (código de país) |
+| `oldest` | nombre del usuario de más edad entre los filtrados |
 | `names` | sus nombres, ordenados alfabéticamente |
 
 ## Ejemplo: entrada y resultado
@@ -119,6 +120,7 @@ En la carpeta `examples/` dejé una respuesta de prueba y el resultado que tiene
   "averageAge": 47.3,
   "byGender": { "female": 2, "male": 1 },
   "byNationality": { "ES": 1, "FR": 1, "GB": 1 },
+  "oldest": "Marie Dubois",
   "names": ["Ana Ruiz", "Liam Brown", "Marie Dubois"]
 }
 ```
@@ -137,6 +139,13 @@ Cada fallo se distingue con un motivo distinto (`UserServiceException.Reason`), 
 | La respuesta no es JSON o no tiene `results` | `INVALID_JSON: ...` |
 
 El código de estado se comprueba **antes** de intentar leer el JSON.
+
+También compruebo los argumentos antes de hacer la petición. Si la edad no es un número, es negativa o la URL no empieza por `http://` o `https://`, sale un mensaje claro y el programa termina con código 3:
+
+```
+> mvn -q exec:java "-Dexec.args=https://randomuser.me/api/ abc"
+The minimum age must be a whole number: abc
+```
 
 ## Verificación
 
@@ -191,7 +200,7 @@ Lo he probado así y salen exactamente esos resultados.
 Received 20 users, 12 aged 50 or more. Summary saved to output\summary.json
 ```
 
-Como uso `seed=ulpgc`, si lo repites te tienen que salir los mismos 12 usuarios y la misma media (67.3). Por defecto la edad mínima es 50; el ejemplo de `examples/` usa 30 porque así se ve mejor el filtro con solo 4 usuarios.
+Como uso `seed=ulpgc`, si lo repites te tienen que salir los mismos 12 usuarios y la misma media (67.3), y el de más edad es Maurice Wood. Por defecto la edad mínima es 50; el ejemplo de `examples/` usa 30 porque así se ve mejor el filtro con solo 4 usuarios.
 
 ## Repeticiones
 
@@ -199,6 +208,9 @@ Como uso `seed=ulpgc`, si lo repites te tienen que salir los mismos 12 usuarios 
 |---|---|---|---|
 | 1 | 15/12/2026 | ~8 min | Implementación completa con filtro de edad mínima 30 |
 | 2 | 15–16/12/2026 | ~6 min | **Cambio de campo:** el resumen también cuenta por nacionalidad (`nat`). **Cambio de filtro:** la edad mínima por defecto pasa a 50 |
+| 3 | 16/12/2026 | ~5 min | **Cambio de campo:** el resumen añade `oldest`, el usuario de más edad. Además, `Main` valida los argumentos |
+
+El servicio fue el mismo en las tres repeticiones. Lo que cambié fue el filtro y los campos del resumen. En la primera tardé más porque tuve que entender el JSON de randomuser y montar los tests con el servidor local. En las otras dos ya solo tocaba el resumen, los tests y el ejemplo, y fue mucho más rápido.
 
 ## Vídeo
 
