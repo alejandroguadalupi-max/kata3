@@ -80,7 +80,7 @@ GET https://randomuser.me/api/?results=20&seed=ulpgc&inc=name,gender,dob,nat
 | `name.first`, `name.last` | nombre completo |
 | `gender` | recuento por género |
 | `dob.age` | filtro y edad media |
-| `nat` | nacionalidad (se guarda en `User`) |
+| `nat` | recuento por nacionalidad |
 
 Cualquier otro campo se ignora.
 
@@ -92,6 +92,7 @@ Cualquier otro campo se ignora.
 | `total` | usuarios que cumplen el filtro |
 | `averageAge` | edad media de esos usuarios, con un decimal |
 | `byGender` | cuántos hay de cada género |
+| `byNationality` | cuántos hay de cada nacionalidad (código de país) |
 | `names` | sus nombres, ordenados alfabéticamente |
 
 ## Ejemplo: entrada y resultado
@@ -117,6 +118,7 @@ En la carpeta `examples/` dejé una respuesta de prueba y el resultado que tiene
   "total": 3,
   "averageAge": 47.3,
   "byGender": { "female": 2, "male": 1 },
+  "byNationality": { "ES": 1, "FR": 1, "GB": 1 },
   "names": ["Ana Ruiz", "Liam Brown", "Marie Dubois"]
 }
 ```
@@ -186,16 +188,17 @@ Lo he probado así y salen exactamente esos resultados.
 
 ```
 > mvn -q exec:java
-Received 20 users, 19 aged 30 or more. Summary saved to output\summary.json
+Received 20 users, 12 aged 50 or more. Summary saved to output\summary.json
 ```
 
-Como uso `seed=ulpgc`, si lo repites te tienen que salir los mismos 19 usuarios y la misma media (57.4).
+Como uso `seed=ulpgc`, si lo repites te tienen que salir los mismos 12 usuarios y la misma media (67.3). Por defecto la edad mínima es 50; el ejemplo de `examples/` usa 30 porque así se ve mejor el filtro con solo 4 usuarios.
 
 ## Repeticiones
 
 | Rep | Fecha | Tiempo | Qué hice |
 |---|---|---|---|
 | 1 | 15/12/2026 | ~8 min | Implementación completa con filtro de edad mínima 30 |
+| 2 | 15–16/12/2026 | ~6 min | **Cambio de campo:** el resumen también cuenta por nacionalidad (`nat`). **Cambio de filtro:** la edad mínima por defecto pasa a 50 |
 
 ## Vídeo
 

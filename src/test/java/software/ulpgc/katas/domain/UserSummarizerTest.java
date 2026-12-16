@@ -21,6 +21,7 @@ class UserSummarizerTest {
         UserSummary summary = new UserSummarizer(30).summarize(users);
         assertEquals(new UserSummary(30, 3, 47.3,
                 Map.of("female", 2L, "male", 1L),
+                Map.of("ES", 1L, "FR", 1L, "GB", 1L),
                 List.of("Ana Ruiz", "Liam Brown", "Marie Dubois")), summary);
     }
 
@@ -34,6 +35,6 @@ class UserSummarizerTest {
     @Test
     void no_users_gives_an_empty_summary() {
         UserSummary summary = new UserSummarizer(30).summarize(List.of());
-        assertEquals(new UserSummary(30, 0, 0.0, Map.of(), List.of()), summary);
+        assertEquals(new UserSummary(30, 0, 0.0, Map.of(), Map.of(), List.of()), summary);
     }
 }

@@ -20,7 +20,7 @@ public class UserSummarizer {
     public UserSummary summarize(List<User> users) {
         List<User> selected = users.stream().filter(user -> user.age() >= minimumAge).toList();
         return new UserSummary(minimumAge, selected.size(), averageAgeOf(selected),
-                countByGender(selected), sortedNamesOf(selected));
+                countByGender(selected), countByNationality(selected), sortedNamesOf(selected));
     }
 
     private double averageAgeOf(List<User> users) {
@@ -30,6 +30,10 @@ public class UserSummarizer {
 
     private Map<String, Long> countByGender(List<User> users) {
         return users.stream().collect(groupingBy(User::gender, TreeMap::new, counting()));
+    }
+
+    private Map<String, Long> countByNationality(List<User> users) {
+        return users.stream().collect(groupingBy(User::nationality, TreeMap::new, counting()));
     }
 
     private List<String> sortedNamesOf(List<User> users) {

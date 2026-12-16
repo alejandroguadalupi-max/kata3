@@ -6,6 +6,11 @@
     "female": 2,
     "male": 1
   },
+  "byNationality": {
+    "ES": 1,
+    "FR": 1,
+    "GB": 1
+  },
   "names": [
     "Ana Ruiz",
     "Liam Brown",
