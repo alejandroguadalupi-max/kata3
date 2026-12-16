@@ -4,6 +4,7 @@ import software.ulpgc.katas.domain.model.User;
 import software.ulpgc.katas.domain.model.UserSummary;
 
 import java.util.List;
+import java.util.Comparator;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -20,7 +21,7 @@ public class UserSummarizer {
     public UserSummary summarize(List<User> users) {
         List<User> selected = users.stream().filter(user -> user.age() >= minimumAge).toList();
         return new UserSummary(minimumAge, selected.size(), averageAgeOf(selected),
-                countByGender(selected), countByNationality(selected), sortedNamesOf(selected));
+                countByGender(selected), countByNationality(selected), oldestOf(selected), sortedNamesOf(selected));
     }
 
     private double averageAgeOf(List<User> users) {
@@ -34,6 +35,10 @@ public class UserSummarizer {
 
     private Map<String, Long> countByNationality(List<User> users) {
         return users.stream().collect(groupingBy(User::nationality, TreeMap::new, counting()));
+    }
+
+    private String oldestOf(List<User> users) {
+        return users.stream().max(Comparator.comparingInt(User::age)).map(User::name).orElse(null);
     }
 
     private List<String> sortedNamesOf(List<User> users) {

@@ -22,8 +22,8 @@ public class Main {
     private static final Duration TIMEOUT = Duration.ofSeconds(10);
 
     public static void main(String[] args) {
-        URI uri = URI.create(args.length > 0 ? args[0] : DEFAULT_URL);
-        int minimumAge = args.length > 1 ? Integer.parseInt(args[1]) : DEFAULT_MINIMUM_AGE;
+        URI uri = uriFrom(args.length > 0 ? args[0] : DEFAULT_URL);
+        int minimumAge = minimumAgeFrom(args.length > 1 ? args[1] : String.valueOf(DEFAULT_MINIMUM_AGE));
 
         UserStore store = new RandomUserStore(uri, TIMEOUT);
         SummaryWriter writer = new JsonFileSummaryWriter(OUTPUT);
@@ -34,11 +34,38 @@ public class Main {
             System.out.println("Received " + users.size() + " users, " + summary.total()
                     + " aged " + minimumAge + " or more. Summary saved to " + OUTPUT);
         } catch (UserServiceException e) {
-            System.err.println(e.reason() + ": " + e.getMessage());
-            System.exit(1);
+            exitWith(1, e.reason() + ": " + e.getMessage());
         } catch (IOException e) {
-            System.err.println("Could not write " + OUTPUT + ": " + e.getMessage());
-            System.exit(2);
+            exitWith(2, "Could not write " + OUTPUT + ": " + e.getMessage());
         }
+    }
+
+    private static URI uriFrom(String text) {
+        try {
+            URI uri = URI.create(text);
+            if (!"http".equals(uri.getScheme()) && !"https".equals(uri.getScheme())) {
+                exitWith(3, "Invalid URL (it must start with http:// or https://): " + text);
+            }
+            return uri;
+        } catch (IllegalArgumentException e) {
+            exitWith(3, "Invalid URL: " + text);
+            return null;
+        }
+    }
+
+    private static int minimumAgeFrom(String text) {
+        try {
+            int age = Integer.parseInt(text);
+            if (age < 0) exitWith(3, "The minimum age cannot be negative: " + text);
+            return age;
+        } catch (NumberFormatException e) {
+            exitWith(3, "The minimum age must be a whole number: " + text);
+            return 0;
+        }
+    }
+
+    private static void exitWith(int code, String message) {
+        System.err.println(message);
+        System.exit(code);
     }
 }
