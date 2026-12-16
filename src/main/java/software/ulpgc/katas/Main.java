@@ -17,7 +17,7 @@ import java.util.List;
 
 public class Main {
     private static final String DEFAULT_URL = "https://randomuser.me/api/?results=20&seed=ulpgc&inc=name,gender,dob,nat";
-    private static final int DEFAULT_MINIMUM_AGE = 30;
+    private static final int DEFAULT_MINIMUM_AGE = 50;
     private static final Path OUTPUT = Path.of("output", "summary.json");
     private static final Duration TIMEOUT = Duration.ofSeconds(10);
 
